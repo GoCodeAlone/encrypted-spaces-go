@@ -4,6 +4,9 @@ import "testing"
 
 func TestProofCoverageReportDeferredRowsRequireNextInput(t *testing.T) {
 	report := ProofCoverageReport()
+	if report.ProductionEquivalent {
+		t.Fatal("modeled coverage must not establish production equivalence")
+	}
 	seen := map[string]bool{
 		"message-backup": false,
 		"svr-svrb":       false,

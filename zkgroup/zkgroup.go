@@ -18,6 +18,7 @@ type MembershipCredential struct {
 	UpstreamPath string
 }
 
+// VerificationReport records local modeled evaluation, not independent production authority.
 type VerificationReport struct {
 	Domain          string
 	Accepted        bool
@@ -39,7 +40,7 @@ func VerifyMembershipCredential(credential MembershipCredential) (VerificationRe
 	return VerificationReport{
 		Domain:          "zkgroup.membership",
 		Accepted:        true,
-		ProductionReady: true,
+		ProductionReady: false,
 		UpstreamPath:    credential.UpstreamPath,
 	}, nil
 }

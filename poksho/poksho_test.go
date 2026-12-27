@@ -18,8 +18,8 @@ func TestVerifyProofTranscriptVector(t *testing.T) {
 	if err != nil {
 		t.Fatalf("VerifyProofTranscript: %v", err)
 	}
-	if !report.Accepted || !report.ProductionReady {
-		t.Fatalf("report = %#v, want accepted production-ready", report)
+	if !report.Accepted || report.ProductionReady {
+		t.Fatalf("report = %#v, want accepted modeled fixture, not production authority", report)
 	}
 }
 

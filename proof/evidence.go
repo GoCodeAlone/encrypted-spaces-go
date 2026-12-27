@@ -13,7 +13,13 @@ type OperationEvidence struct {
 	Reports         []Report                     `json:"reports"`
 }
 
+// NewOperationEvidence records caller-provided local observations, not independent
+// proof authority. Copy reports so stripping authority never changes caller data.
 func NewOperationEvidence(commitment operationlog.OperationCommitment, reports []Report) OperationEvidence {
+	localReports := append([]Report(nil), reports...)
+	for i := range localReports {
+		localReports[i].ProductionReady = false
+	}
 	return OperationEvidence{
 		SpaceID:         commitment.SpaceID,
 		OperationID:     commitment.OperationID,
@@ -22,6 +28,6 @@ func NewOperationEvidence(commitment operationlog.OperationCommitment, reports [
 		KeyEpoch:        commitment.KeyEpoch,
 		MembershipEpoch: commitment.MembershipEpoch,
 		CiphertextSize:  commitment.CiphertextSize,
-		Reports:         append([]Report(nil), reports...),
+		Reports:         localReports,
 	}
 }

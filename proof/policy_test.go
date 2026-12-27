@@ -26,8 +26,8 @@ func TestMembershipProofAcceptsVectorBackedCredential(t *testing.T) {
 	if err != nil {
 		t.Fatalf("VerifyMembership: %v", err)
 	}
-	if !report.Accepted || !report.ProductionReady || report.Domain != "zkgroup.membership" {
-		t.Fatalf("report = %#v, want accepted vector-backed membership", report)
+	if !report.Accepted || report.ProductionReady || report.Domain != "zkgroup.membership" {
+		t.Fatalf("report = %#v, want accepted modeled membership, not production authority", report)
 	}
 }
 
@@ -166,4 +166,37 @@ func loadCheckpointVector(t *testing.T) struct {
 		t.Fatal("checkpoint vector has no cases")
 	}
 	return vector
+}
+
+func TestModeledPolicyReportsDoNotAuthorize(t *testing.T) {
+	policy := VectorPolicy()
+	t.Run("commitment", func(t *testing.T) {
+		log, err := operationlog.NewLog(operationlog.LogOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		operation := encryptedOperation("fixture-ciphertext")
+		commitment, err := log.Append(operation)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report, err := policy.VerifyOperationCommitment(operation, commitment)
+		if err != nil || !report.Accepted || report.ProductionReady {
+			t.Fatal("valid local commitment must not assert production authority")
+		}
+	})
+	t.Run("checkpoint", func(t *testing.T) {
+		v := loadCheckpointVector(t)
+		c := v.Cases[0]
+		report, err := policy.VerifyCheckpoint(CheckpointProof{
+			Checkpoint: keytrans.Checkpoint{
+				CheckpointID: c.CheckpointID, TreeHead: c.TreeHead, TreeSize: c.TreeSize,
+				ProofDigest: c.ProofDigest, UpstreamPath: v.Source,
+			},
+			PreviousTreeSize: 0,
+		})
+		if err != nil || !report.Accepted || report.ProductionReady {
+			t.Fatal("valid modeled checkpoint must not assert production authority")
+		}
+	})
 }
