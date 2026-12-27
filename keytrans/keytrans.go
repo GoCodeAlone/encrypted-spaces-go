@@ -17,6 +17,7 @@ type Checkpoint struct {
 	UpstreamPath string
 }
 
+// VerificationReport records local modeled evaluation, not independent production authority.
 type VerificationReport struct {
 	Domain          string
 	Accepted        bool
@@ -32,7 +33,7 @@ func VerifyCheckpoint(checkpoint Checkpoint) (VerificationReport, error) {
 	return VerificationReport{
 		Domain:          "keytrans.checkpoint",
 		Accepted:        true,
-		ProductionReady: true,
+		ProductionReady: false,
 		UpstreamPath:    checkpoint.UpstreamPath,
 	}, nil
 }

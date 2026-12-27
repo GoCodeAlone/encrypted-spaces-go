@@ -1,5 +1,5 @@
-// Package proof composes vector-backed Encrypted Spaces proof primitives into
-// Workflow-facing verification policies.
+// Package proof composes locally modeled Encrypted Spaces proof primitives into
+// Workflow-facing verification policies. Local acceptance is not production authority.
 package proof
 
 import (
@@ -18,6 +18,8 @@ var (
 
 type Policy struct{}
 
+// Report records a local evaluation. Accepted is local consistency; a modeled
+// report cannot establish production authority.
 type Report struct {
 	Domain          string `json:"domain"`
 	Accepted        bool   `json:"accepted"`
@@ -39,6 +41,7 @@ type CheckpointProof struct {
 	PreviousTreeSize uint64
 }
 
+// VectorPolicy evaluates local modeled fixtures, not independently trusted proofs.
 func VectorPolicy() Policy {
 	return Policy{}
 }
@@ -58,7 +61,7 @@ func (Policy) VerifyMembership(proof MembershipProof) (Report, error) {
 	return Report{
 		Domain:          report.Domain,
 		Accepted:        report.Accepted,
-		ProductionReady: report.ProductionReady,
+		ProductionReady: false,
 		UpstreamPath:    report.UpstreamPath,
 	}, nil
 }
@@ -83,7 +86,7 @@ func (Policy) VerifyOperationCommitment(operation operationlog.EncryptedOperatio
 	return Report{
 		Domain:          "operationlog.commitment",
 		Accepted:        true,
-		ProductionReady: true,
+		ProductionReady: false,
 	}, nil
 }
 
@@ -98,7 +101,7 @@ func (Policy) VerifyCheckpoint(proof CheckpointProof) (Report, error) {
 	return Report{
 		Domain:          report.Domain,
 		Accepted:        report.Accepted,
-		ProductionReady: report.ProductionReady,
+		ProductionReady: false,
 		UpstreamPath:    report.UpstreamPath,
 	}, nil
 }

@@ -17,6 +17,7 @@ type ProofTranscript struct {
 	UpstreamPath string
 }
 
+// VerificationReport records local modeled evaluation, not independent production authority.
 type VerificationReport struct {
 	Domain          string
 	Accepted        bool
@@ -32,7 +33,7 @@ func VerifyProofTranscript(transcript ProofTranscript) (VerificationReport, erro
 	return VerificationReport{
 		Domain:          "poksho.transcript",
 		Accepted:        true,
-		ProductionReady: true,
+		ProductionReady: false,
 		UpstreamPath:    transcript.UpstreamPath,
 	}, nil
 }
