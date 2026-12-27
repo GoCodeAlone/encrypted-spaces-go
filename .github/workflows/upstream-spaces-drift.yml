@@ -18,42 +18,46 @@ jobs:
         with:
           go-version: '1.26.4'
           cache: true
-      - name: Update upstream manifest pin
+      - name: Record observed upstream release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           latest="$(gh release view -R signalapp/libsignal --json tagName,publishedAt)"
-          tag="$(jq -r '.tagName' <<<"$latest")"
-          published_at="$(jq -r '.publishedAt' <<<"$latest")"
+          tag="$(jq -er '.tagName | select(type == "string")' <<<"$latest")"
+          published_at="$(jq -er '.publishedAt | select(type == "string")' <<<"$latest")"
           python3 - "$tag" "$published_at" <<'PY'
+          import datetime
           import pathlib
           import re
           import sys
 
           tag, published_at = sys.argv[1:3]
+          if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+              raise SystemExit("invalid stable observed release tag")
+          if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", published_at):
+              raise SystemExit("invalid observed release timestamp")
+          datetime.datetime.strptime(published_at, "%Y-%m-%dT%H:%M:%SZ")
           path = pathlib.Path("internal/upstream/manifest.go")
           text = path.read_text()
-          text = re.sub(r'SourceTag:\s+"[^"]+"', f'SourceTag: "{tag}"', text)
-          text = re.sub(r'PublishedAt:\s+"[^"]+"', f'PublishedAt: "{published_at}"', text)
+          for field, value in (("ObservedSourceTag", tag), ("ObservedSourcePublishedAt", published_at)):
+              text, count = re.subn(rf'^(\s*{field}:\s+)"[^"\n]+"(,)$',
+                                    lambda match: f'{match[1]}"{value}"{match[2]}', text,
+                                    flags=re.MULTILINE)
+              if count != 1:
+                  raise SystemExit(f"expected exactly one {field} initializer")
           path.write_text(text)
           PY
       - name: Test updated manifest
-        id: compat
-        continue-on-error: true
         run: go test ./internal/upstream -count=1
       - uses: peter-evans/create-pull-request@v8
-        if: always()
         with:
           branch: chore/update-libsignal-upstream-pin
-          commit-message: "chore: update libsignal upstream pin"
-          title: "chore: update libsignal upstream pin"
+          commit-message: "chore: record observed libsignal release"
+          title: "chore: record observed libsignal release"
           body: |
-            Automated weekly drift check for signalapp/libsignal release compatibility.
+            Automated weekly observation of the latest signalapp/libsignal release.
 
-            This PR only updates the recorded upstream release pin. Failing tests
-            indicate compatibility work is needed before merging.
+            This PR only updates observed release metadata. It does not change the
+            modeled fixture baseline or establish compatibility with the new release.
           labels: upstream-drift, automated
-      - name: Fail when compatibility tests fail
-        if: steps.compat.outcome == 'failure'
-        run: exit 1

@@ -26,3 +26,12 @@ func TestProofCoverageReportDeferredRowsRequireNextInput(t *testing.T) {
 		}
 	}
 }
+
+// The public report names the modeled fixture baseline, not the latest
+// observed release. Keep the existing non-equivalence claim.
+func TestProofCoverageReportsModeledFixtureBaseline(t *testing.T) {
+	report := ProofCoverageReport()
+	if report.UpstreamTag != "v0.96.4" || report.ProductionEquivalent {
+		t.Fatalf("coverage provenance = %q, production equivalent = %t", report.UpstreamTag, report.ProductionEquivalent)
+	}
+}

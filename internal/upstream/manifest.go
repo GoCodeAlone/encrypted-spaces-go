@@ -1,13 +1,15 @@
 package upstream
 
-// Manifest records the upstream libsignal release used as the compatibility
-// source for Encrypted Spaces wire and proof domains.
+// Manifest separates the modeled fixture source reference from the latest
+// observed upstream release. Neither establishes upstream compatibility.
 type Manifest struct {
-	SourceRepo    string
-	SourceTag     string
-	PublishedAt   string
-	Compatibility string
-	Domains       []Domain
+	SourceRepo                string
+	SourceTag                 string
+	PublishedAt               string
+	ObservedSourceTag         string
+	ObservedSourcePublishedAt string
+	Compatibility             string
+	Domains                   []Domain
 }
 
 // Domain records one upstream proof or wire-compatibility area and its local
@@ -21,13 +23,16 @@ type Domain struct {
 	Notes             string
 }
 
-// CurrentManifest returns the pinned upstream source for this module.
+// CurrentManifest returns the modeled fixture source reference and latest
+// observed release for this module.
 func CurrentManifest() Manifest {
 	return Manifest{
-		SourceRepo:    "signalapp/libsignal",
-		SourceTag: "v0.97.2",
-		PublishedAt: "2026-07-11T02:22:12Z",
-		Compatibility: "wire-compatible-source",
+		SourceRepo:                "signalapp/libsignal",
+		SourceTag:                 "v0.96.4",
+		PublishedAt:               "2026-06-25T21:34:59Z",
+		ObservedSourceTag:         "v0.110.0",
+		ObservedSourcePublishedAt: "2026-12-18T22:39:17Z",
+		Compatibility:             "fixture-model-only",
 		Domains: []Domain{
 			{
 				Name:   "operationlog",
@@ -38,25 +43,25 @@ func CurrentManifest() Manifest {
 				Name:   "zkgroup",
 				Status: "vector-backed",
 				Vector: "testdata/upstream-vectors/zkgroup-membership.json",
-				Notes:  "Membership credential verification API covered by deterministic compatibility vectors.",
+				Notes:  "Membership credential verification API covered by deterministic local modeled fixtures.",
 			},
 			{
 				Name:   "zkcredential",
 				Status: "vector-backed",
 				Vector: "testdata/upstream-vectors/zkcredential-presentation.json",
-				Notes:  "Credential presentation verification API covered by deterministic compatibility vectors.",
+				Notes:  "Credential presentation verification API covered by deterministic local modeled fixtures.",
 			},
 			{
 				Name:   "poksho",
 				Status: "vector-backed",
 				Vector: "testdata/upstream-vectors/poksho-transcript.json",
-				Notes:  "Proof transcript verification API covered by deterministic compatibility vectors.",
+				Notes:  "Proof transcript verification API covered by deterministic local modeled fixtures.",
 			},
 			{
 				Name:   "keytrans",
 				Status: "vector-backed",
 				Vector: "testdata/upstream-vectors/keytrans-checkpoint.json",
-				Notes:  "Key transparency checkpoint verification API covered by deterministic compatibility vectors.",
+				Notes:  "Key transparency checkpoint verification API covered by deterministic local modeled fixtures.",
 			},
 			{
 				Name:              "message-backup",
